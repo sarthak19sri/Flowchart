@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Clinical Trial Matching Pipeline — Complete Flowchart</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0d1117;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 24px 16px 40px;
+    min-height: 100vh;
+  }
+  .page-title {
+    text-align: center;
+    color: #e6edf3;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .page-sub {
+    text-align: center;
+    color: #6B7280;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #9CA3AF;
+  }
+  .legend-dot {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  /* ── main pipeline container ── */
+  .pipeline {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  /* ── connector ── */
+  .connector {
+    width: 2px;
+    height: 28px;
+    background: #374151;
+    flex-shrink: 0;
+  }
+  .connector-label {
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    color: #4B5563;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 0 0 2px;
+    text-align: center;
+  }
+  /* ── NODE STYLES ── */
+  .node {
+    width: 100%;
+    max-width: 640px;
+    border-radius: 10px;
+    padding: 14px 20px;
+    text-align: center;
+  }
+  .node-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .node-desc {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  /* blue */
+  .node-blue {
+    background: rgba(29,78,216,0.14);
+    border: 1.5px solid #1D4ED8;
+  }
+  .node-blue .node-title { color: #93C5FD; }
+  .node-blue .node-desc  { color: #BFDBFE; }
+  /* teal */
+  .node-teal {
+    background: rgba(15,118,110,0.14);
+    border: 1.5px solid #0F766E;
+  }
+  .node-teal .node-title { color: #5EEAD4; }
+  .node-teal .node-desc  { color: #99F6E4; }
+  /* gray */
+  .node-gray {
+    background: #161b22;
+    border: 1.5px solid #374151;
+  }
+  .node-gray .node-title { color: #D1D5DB; }
+  .node-gray .node-desc  { color: #9CA3AF; }
+  /* purple */
+  .node-purple {
+    background: rgba(109,40,217,0.14);
+    border: 1.5px solid #6D28D9;
+  }
+  .node-purple .node-title { color: #C4B5FD; }
+  .node-purple .node-desc  { color: #DDD6FE; }
+  /* amber */
+  .node-amber {
+    background: rgba(120,53,15,0.2);
+    border: 1.5px solid #92400E;
+  }
+  .node-amber .node-title { color: #FCD34D; }
+  .node-amber .node-desc  { color: #FDE68A; }
+  /* red */
+  .node-red {
+    background: rgba(127,29,29,0.25);
+    border: 1.5px solid #9A3412;
+  }
+  .node-red .node-title { color: #FCA5A5; }
+  .node-red .node-desc  { color: #FECACA; }
+  /* green stop */
+  .node-green {
+    background: rgba(6,78,59,0.3);
+    border: 1.5px solid #1D9E75;
+  }
+  .node-green .node-title { color: #6EE7B7; }
+  .node-green .node-desc  { color: #A7F3D0; }
+
+  /* ── DIAMOND ── */
+  .diamond-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 640px;
+    position: relative;
+  }
+  .diamond {
+    width: 240px;
+    padding: 18px 20px;
+    background: #161b22;
+    border: 1.5px solid #4B5563;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100px;
+    flex-shrink: 0;
+  }
+  .diamond-title { color: #E5E7EB; font-size: 14px; font-weight: 700; }
+  .diamond-sub   { color: #9CA3AF; font-size: 11px; margin-top: 3px; }
+
+  /* ── SPLIT SECTIONS ── */
+  .split-row {
+    display: flex;
+    width: 100%;
+    max-width: 780px;
+    gap: 0;
+    align-items: flex-start;
+    position: relative;
+  }
+  .split-left, .split-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .split-divider {
+    width: 1px;
+    background: #21262d;
+    align-self: stretch;
+    margin: 0 8px;
+  }
+  .branch-label {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  .branch-blue  { color: #60A5FA; background: rgba(29,78,216,0.15); border: 1px solid rgba(29,78,216,0.4); }
+  .branch-purple{ color: #A78BFA; background: rgba(109,40,217,0.15); border: 1px solid rgba(109,40,217,0.4); }
+  .branch-green { color: #34D399; background: rgba(6,78,59,0.2);    border: 1px solid #1D9E75; }
+  .branch-red   { color: #F87171; background: rgba(127,29,29,0.2);  border: 1px solid #9A3412; }
+
+  /* ── confidence 3-way split ── */
+  .conf-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    max-width: 780px;
+  }
+  .conf-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .conf-label {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .conf-high   { color: #34D399; background: rgba(6,78,59,0.2);    border: 1px solid #1D9E75; }
+  .conf-medium { color: #FCD34D; background: rgba(120,53,15,0.2);  border: 1px solid #92400E; }
+  .conf-low    { color: #F87171; background: rgba(127,29,29,0.2);  border: 1px solid #9A3412; }
+
+  /* ── 8 error categories panel ── */
+  .error-panel {
+    background: #161b22;
+    border: 1px solid #4C1D95;
+    border-radius: 10px;
+    padding: 14px 16px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .error-panel-title {
+    color: #A78BFA;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .error-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 16px;
+  }
+  .error-item {
+    color: #DDD6FE;
+    font-size: 11px;
+    padding: 3px 0;
+    border-bottom: 1px solid #2D1B69;
+  }
+  .error-note {
+    color: #7C3AED;
+    font-size: 11px;
+    font-style: italic;
+    text-align: center;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+
+  /* ── iteration loop box ── */
+  .loop-box {
+    background: rgba(6,78,59,0.2);
+    border: 1.5px solid #1D9E75;
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    width: 100%;
+  }
+  .loop-box-title { color: #6EE7B7; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .loop-box-desc  { color: #A7F3D0; font-size: 11px; line-height: 1.6; }
+
+  /* ── dashed optional connector ── */
+  .connector-dash {
+    width: 2px;
+    height: 28px;
+    background: repeating-linear-gradient(to bottom, #374151 0px, #374151 5px, transparent 5px, transparent 9px);
+    flex-shrink: 0;
+  }
+
+  /* ── section divider ── */
+  .section-divider {
+    width: 100%;
+    max-width: 780px;
+    border: none;
+    border-top: 1px solid #21262d;
+    margin: 12px 0 8px;
+  }
+  .section-label {
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    color: #378add;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  /* ── data stores row ── */
+  .stores-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 780px;
+    margin-bottom: 0;
+  }
+
+  /* footnote */
+  .footnote {
+    text-align: center;
+    color: #4B5563;
+    font-size: 11px;
+    margin-top: 32px;
+    font-family: 'Courier New', monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-title">End-to-End Clinical Trial Matching Pipeline</div>
+<div class="page-sub">LangChain · LangGraph · Pinecone · PostgreSQL · Gradio</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(29,78,216,0.3);border:1.5px solid #1D4ED8"></div>Both modes</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(109,40,217,0.3);border:1.5px solid #6D28D9"></div>Training only</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(15,118,110,0.3);border:1.5px solid #0F766E"></div>Output / optional</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(127,29,29,0.3);border:1.5px solid #9A3412"></div>Force stop</div>
+  <div class="legend-item"><div class="legend-dot" style="background:rgba(120,53,15,0.3);border:1.5px solid #92400E"></div>Warning output</div>
+</div>
+
+<div class="pipeline">
+
+  <!-- ════ DATA STORES ════ -->
+  <div class="section-label">Data stores — set up once before pipeline runs</div>
+  <div class="stores-row">
+    <div class="node node-teal">
+      <div class="node-title">Pinecone (vector database)</div>
+      <div class="node-desc">Stores trial inclusion &amp; exclusion criteria as embeddings for semantic search</div>
+    </div>
+    <div class="node node-teal">
+      <div class="node-title">PostgreSQL (database)</div>
+      <div class="node-desc">Patient records · refined_prompts table · error_memory table</div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- ════ INPUTS ════ -->
+  <div class="section-label">Patient input via Gradio interface</div>
+  <div class="stores-row">
+    <div class="node node-gray">
+      <div class="node-title">Patient profile</div>
+      <div class="node-desc">Disease · stage · FEV1 · treatment history · performance status</div>
+    </div>
+    <div class="node node-gray">
+      <div class="node-title">Trial criteria</div>
+      <div class="node-desc">Inclusion rules + exclusion rules for the clinical trial</div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEP 1 -->
+  <div class="connector-label">Step 1 — optional</div>
+  <div class="node node-teal" style="max-width:640px">
+    <div class="node-title">Unstructured extractor (optional)</div>
+    <div class="node-desc">If PDFs or free-text notes are uploaded → LLM extracts structured fields → merges with patient profile before pipeline continues</div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEP 2 -->
+  <div class="connector-label">Step 2</div>
+  <div class="node node-blue">
+    <div class="node-title">Semantic retrieval agent</div>
+    <div class="node-desc">Patient profile converted to vector embedding → searched in Pinecone → top-K most relevant trial criteria returned (K set by Gradio slider)</div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEP 3 -->
+  <div class="connector-label">Step 3</div>
+  <div class="node node-blue">
+    <div class="node-title">Semantic parsing agent</div>
+    <div class="node-desc">Free-text trial criteria converted to structured machine-readable conditions<br>Example: "FEV1 ≥ 1200 mL" → {FEV1: ">=1200"}</div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEP 4 -->
+  <div class="connector-label">Step 4</div>
+  <div class="node node-blue">
+    <div class="node-title">Criteria classifier</div>
+    <div class="node-desc">Each condition assigned to Type A (structured → SQL) or Type B (temporal / semantic → LLM reasoning)</div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEPS 5a + 5b SPLIT -->
+  <div class="split-row">
+    <div class="split-left">
+      <div class="branch-label branch-blue">Type A — structured</div>
+      <div class="connector-label">Step 5a</div>
+      <div class="node node-blue" style="width:100%">
+        <div class="node-title">SQL generation agent</div>
+        <div class="node-desc">Converts Type A conditions into a SQL WHERE clause for the patient database</div>
+      </div>
+    </div>
+    <div class="split-divider"></div>
+    <div class="split-right">
+      <div class="branch-label branch-blue">Type B — temporal / semantic</div>
+      <div class="connector-label">Step 5b</div>
+      <div class="node node-blue" style="width:100%">
+        <div class="node-title">Clinical reasoning agent</div>
+        <div class="node-desc">Checks Type B conditions using negation reasoning, temporal logic, and threshold comparisons. Produces step-by-step reasoning chain.</div>
+      </div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEP 6 -->
+  <div class="connector-label">Step 6</div>
+  <div class="node node-blue">
+    <div class="node-title">SQL execution module</div>
+    <div class="node-desc">Runs the generated SQL query on PostgreSQL patient database → returns matched or not matched</div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEP 7 -->
+  <div class="connector-label">Step 7</div>
+  <div class="node node-teal">
+    <div class="node-title">Confidence estimator</div>
+    <div class="node-desc">LLM rates confidence from 0.0 to 1.0 based on how clearly all agent evidence aligns (retrieval + reasoning + SQL)</div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- STEP 8 -->
+  <div class="connector-label">Step 8</div>
+  <div class="node node-teal">
+    <div class="node-title">Final predictor</div>
+    <div class="node-desc">SQL result (Type A) AND reasoning result (Type B) → Eligible / Not Eligible<br>Both must pass for the patient to be Eligible</div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- ════ CONFIDENCE CHECK DIAMOND ════ -->
+  <div class="connector-label">Confidence level check</div>
+  <div class="diamond-wrap">
+    <div class="diamond">
+      <div class="diamond-title">Confidence level?</div>
+      <div class="diamond-sub">Check the score before outputting</div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- 3-way confidence split -->
+  <div class="conf-row">
+    <div class="conf-col">
+      <div class="conf-label conf-low">below 0.40 — LOW</div>
+      <div class="node node-red" style="width:100%">
+        <div class="node-title">No prediction output</div>
+        <div class="node-desc">Flag for mandatory human review — system is not confident enough to decide</div>
+      </div>
+    </div>
+    <div class="conf-col">
+      <div class="conf-label conf-medium">0.40 – 0.74 — MEDIUM</div>
+      <div class="node node-amber" style="width:100%">
+        <div class="node-title">Predict with warning</div>
+        <div class="node-desc">⚠ Output prediction but add: "Clinical review recommended"</div>
+      </div>
+    </div>
+    <div class="conf-col">
+      <div class="conf-label conf-high">0.75 or above — HIGH</div>
+      <div class="node node-teal" style="width:100%">
+        <div class="node-title">Predict directly</div>
+        <div class="node-desc">Full output to clinician — prediction + reasoning + SQL + confidence score</div>
+      </div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- ════ MODE CHECK DIAMOND ════ -->
+  <div class="connector-label">Mode check</div>
+  <div class="diamond-wrap">
+    <div class="diamond">
+      <div class="diamond-title">Which mode?</div>
+      <div class="diamond-sub">inference or training</div>
+    </div>
+  </div>
+  <div class="connector"></div>
+
+  <!-- ════ INFERENCE vs TRAINING SPLIT ════ -->
+  <div class="split-row">
+
+    <!-- LEFT: INFERENCE -->
+    <div class="split-left">
+      <div class="branch-label branch-green">Inference mode (no ground truth)</div>
+      <div class="node node-teal" style="width:100%">
+        <div class="node-title">Inference output</div>
+        <div class="node-desc">
+          ✓ Prediction — Eligible / Not Eligible<br>
+          ✓ Confidence score (0.0 – 1.0)<br>
+          ✓ Full reasoning chain<br>
+          ✓ SQL query + database result<br>
+          ✓ Which criteria were Type A and Type B
+        </div>
+      </div>
+      <div class="connector-dash"></div>
+      <div class="node node-gray" style="width:100%;border-style:dashed">
+        <div class="node-title">Delayed feedback (optional)</div>
+        <div class="node-desc">Clinician logs real outcome weeks later → system runs retrospective comparison → refines prompts → updates PostgreSQL → system improves over time without needing labels at inference time</div>
+      </div>
+    </div>
+
+    <div class="split-divider"></div>
+
+    <!-- RIGHT: TRAINING -->
+    <div class="split-right">
+      <div class="branch-label branch-purple">Training mode (labelled dataset)</div>
+
+      <!-- STEP 9 -->
+      <div class="connector-label">Step 9</div>
+      <div class="node node-purple" style="width:100%">
+        <div class="node-title">Ground truth comparator</div>
+        <div class="node-desc">Compares the system's prediction with the known correct label from the NSCLC Test dataset</div>
+      </div>
+      <div class="connector"></div>
+
+      <!-- MATCH DIAMOND -->
+      <div class="connector-label">Result check</div>
+      <div class="diamond" style="width:180px;min-height:90px">
+        <div class="diamond-title">Match?</div>
+        <div class="diamond-sub">correct or wrong</div>
+      </div>
+      <div class="connector"></div>
+
+      <!-- MATCH YES → STOP -->
+      <div class="branch-label branch-green">✓ YES — prediction correct</div>
+      <div class="node node-green" style="width:100%">
+        <div class="node-title">STOP — output final result</div>
+        <div class="node-desc">Pipeline halts immediately. Even if iterations remain, no more iterations run. Outputs prediction, confidence, SQL, and full reasoning chain.</div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <!-- MATCH NO → continue -->
+      <div class="branch-label branch-red">✗ NO — mismatch detected</div>
+
+      <!-- STEP 10 -->
+      <div class="connector-label">Step 10</div>
+      <div class="node node-purple" style="width:100%">
+        <div class="node-title">Error analyser</div>
+        <div class="node-desc">Classifies the mismatch into exactly 1 of 8 error categories and identifies which agent is responsible</div>
+      </div>
+      <div class="connector"></div>
+
+      <!-- 8 categories panel -->
+      <div class="error-panel">
+        <div class="error-panel-title">8 Error Categories</div>
+        <div class="error-grid">
+          <div class="error-item">1. Retrieval error</div>
+          <div class="error-item">2. Parsing error</div>
+          <div class="error-item">3. Reasoning hallucination</div>
+          <div class="error-item">4. SQL translation failure</div>
+          <div class="error-item">5. Temporal reasoning failure</div>
+          <div class="error-item">6. Negation handling failure</div>
+          <div class="error-item">7. Missing exclusion criteria</div>
+          <div class="error-item">8. Ambiguity error</div>
+        </div>
+        <div class="error-note">Each category maps to one responsible agent (retrieval / parser / reasoner / SQL generator)<br>Only that agent's prompt is changed — all other agents remain unchanged</div>
+      </div>
+      <div class="connector"></div>
+
+      <!-- STEP 11 -->
+      <div class="connector-label">Step 11</div>
+      <div class="node node-purple" style="width:100%">
+        <div class="node-title">Refinement agent</div>
+        <div class="node-desc">LLM rewrites the failing agent's prompt to be more specific and explicit<br>All other agents' prompts stay exactly the same</div>
+      </div>
+      <div class="connector"></div>
+
+      <!-- STEP 12 -->
+      <div class="connector-label">Step 12</div>
+      <div class="node node-gray" style="width:100%">
+        <div class="node-title">Save to PostgreSQL</div>
+        <div class="node-desc">refined_prompts table updated with the new prompt<br>error_memory table: new row appended with full error log, iteration number, and patient ID</div>
+      </div>
+      <div class="connector"></div>
+
+      <!-- ITERATION CHECK DIAMOND -->
+      <div class="connector-label">Iteration check</div>
+      <div class="diamond" style="width:180px;min-height:90px">
+        <div class="diamond-title">Iterations used?</div>
+        <div class="diamond-sub">1, 2, or 3 so far</div>
+      </div>
+      <div class="connector"></div>
+
+      <!-- iteration outcomes split -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%">
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="branch-label branch-green">1 or 2 used → loop again</div>
+          <div class="loop-box">
+            <div class="loop-box-title">↑ Restart from Step 2</div>
+            <div class="loop-box-desc">
+              Semantic retrieval reruns<br>
+              Refined prompt loaded from PostgreSQL<br>
+              Only the failing agent's prompt changed<br>
+              All other prompts remain the same
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div class="branch-label branch-red">3 used → force stop</div>
+          <div class="node node-red" style="width:100%">
+            <div class="node-title">FORCE STOP</div>
+            <div class="node-desc">Maximum 3 iterations reached. Output the best result available. Prompts already saved to PostgreSQL for all future runs.</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="footnote">
+  Maximum 3 iterations · Pipeline always terminates · Refined prompts persist in PostgreSQL across all future runs
+</div>
+
+</body>
+</html>
